@@ -46,3 +46,6 @@ next-env.d.ts
 # Demo videos and voice samples (large, local only)
 /demo/
 /.taste-skill/
+
+# Keep the blank template in the repo
+!.env.example
