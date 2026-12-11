@@ -1,26 +1,311 @@
 @import "tailwindcss";
+@import "./kaleido.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/*
+ * Design: "Mist": white surfaces, a teal accent and a soft mountain wash, after the KuKi login screens. Light grey frame, white sheet, white composer. Type is Gambetta for headings, Satoshi for text (Fontshare). One accent, used for the primary action, running progress
+ * and the chosen print. Colour comes from Kaleido tokens only; no hex values below.
+ */
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--k-bg);
+  --color-chrome: var(--k-sunken);
+  --color-panel: var(--k-sunken);
+  --color-card: var(--k-raised);
+  --color-sunken: var(--k-sunken);
+  --color-line: var(--k-line);
+  --color-line-strong: var(--k-line-strong);
+  --color-ink: var(--k-ink);
+  --color-muted: var(--k-ink-2);
+  --color-accent: var(--k-accent);
+  --color-accent-ink: var(--k-accent-ink);
+  --color-ok: var(--k-ok);
+  --color-warn: var(--k-warn);
+  --color-err: var(--k-bad);
+  --color-warn-soft: color-mix(in srgb, var(--k-warn) 14%, var(--k-bg));
+  --color-err-soft: color-mix(in srgb, var(--k-bad) 12%, var(--k-bg));
+  --font-sans: var(--k-font-text);
+  --font-display: var(--k-font-display);
+  --radius-panel: var(--k-r-md); /* 20px: panels, prints, thumbnails */
+  --radius-sheet: var(--k-r-md);
+  --radius-composer: var(--k-r-lg); /* 32px: the composer and popovers */
+  --shadow-float: var(--k-shadow-2); /* only for what floats */
+  --ease-k: var(--k-ease);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* The tinted frame sits behind the white sheet. */
+html.k {
+  background: var(--k-sunken);
+  height: 100%;
+}
+body {
+  height: 100%;
+  background: transparent;
+}
+
+/* Mist: soft white surfaces, a deep teal accent and mountain-green washes. White on #1b8173 is 4.9:1. */
+[data-palette="mist"] {
+  --k-scheme: light;
+  --k-bg: #ffffff;
+  --k-raised: #ffffff;
+  --k-sunken: #f4f6f6;
+  --k-ink: #111817;
+  --k-ink-2: #46524f;
+  --k-ink-3: #86908d;
+  --k-line: #e5eaea;
+  --k-line-strong: #cbd4d3;
+  --k-accent: #1b8173;
+  --k-accent-ink: #ffffff;
+  --k-ok: #1a7f37;
+  --k-warn: #a15c00;
+  --k-bad: #c9302c;
+  --k-info: #1d6fd1;
+}
+[data-palette="mist-dark"] {
+  --k-scheme: dark;
+  --k-bg: #121817;
+  --k-raised: #1a2120;
+  --k-sunken: #0d1211;
+  --k-ink: #f1f5f4;
+  --k-ink-2: #c0cbc8;
+  --k-ink-3: #8b9895;
+  --k-line: #28312f;
+  --k-line-strong: #3d4a47;
+  --k-accent: #3dbba7;
+  --k-accent-ink: #06201b;
+  --k-ok: #5fbf7a;
+  --k-warn: #e0a34a;
+  --k-bad: #ef7d73;
+  --k-info: #6a9bcc;
+}
+
+/* In the base layer so Tailwind utilities can override it where a control draws its own focus. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--k-accent);
+    outline-offset: 2px;
+  }
+  button,
+  [role="button"],
+  a {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes pulse-bar {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.spin {
+  animation: spin 0.9s linear infinite;
+}
+.rise {
+  animation: rise var(--k-dur-2) var(--k-ease) both;
+}
+/* Flat placeholder: no gradient. A slow pulse in opacity shows that something is loading. */
+.pulse-bar {
+  background: var(--k-line);
+  animation: pulse-bar 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spin,
+  .rise,
+  .pulse-bar {
+    animation: none;
+  }
+}
+
+/* Browser autofill paints its own blue-grey fill and pale text; keep fields in our colours. Unlayered
+   so it beats the focus-ring utility, which is why the ring is repeated here for the focused state. */
+input:-webkit-autofill,
+input:-webkit-autofill:hover {
+  -webkit-text-fill-color: var(--k-ink);
+  caret-color: var(--k-ink);
+  box-shadow: 0 0 0 1000px var(--k-raised) inset;
+  transition: background-color 9999s ease-out 0s;
+}
+input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--k-ink);
+  caret-color: var(--k-ink);
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--k-accent) 15%, transparent),
+    0 0 0 1000px var(--k-raised) inset;
+  transition: background-color 9999s ease-out 0s;
+}
+
+/* ---------- Public pages: Boska headlines, premium buttons, the "develop" load sequence ---------- */
+
+:root {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-soft: cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+.font-boska {
+  font-family: "Boska", ui-serif, Georgia, serif;
+}
+
+/* Buttons: a pill. They give a little under the press. */
+.btn-pill {
+  display: inline-flex;
+  min-height: 52px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  border-radius: 999px;
+  padding: 0 1.75rem;
+  font-size: 15.5px;
+  font-weight: 500;
+  letter-spacing: 0.005em;
+  transition:
+    transform 140ms var(--ease-out),
+    background-color 180ms ease;
+}
+.btn-pill:active {
+  transform: scale(0.97);
+}
+/* Primary: deep ink with white type. It holds its own on the green photo and on white cards alike. */
+.btn-primary {
+  background: var(--k-ink);
+  color: #fff;
+  border: 1px solid var(--k-ink);
+}
+.btn-glass {
+  background: rgb(255 255 255 / 0.88);
+  color: var(--k-ink);
+  border: 1px solid rgb(255 255 255 / 0.75);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
+
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover {
+    background: color-mix(in srgb, var(--k-ink) 82%, #fff);
+  }
+  .btn-glass:hover {
+    background: #fff;
+  }
+}
+
+/* Headline lines rise from behind their own baselines. */
+.hero-lines .line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+.hero-lines [data-line] {
+  display: block;
+}
+
+/* The develop layers are only drawn while animating; without motion the page is simply finished. */
+.develop-veil,
+.develop-grain {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The photograph arrives the way a generated image does: a soft, grainy draft that resolves in steps. */
+  .develop-veil {
+    display: block;
+    transform: scale(1.15); /* blur thins out at the edges; push them off-screen */
+    animation: develop 1300ms steps(6, end) 80ms both;
+  }
+  .develop-grain {
+    display: block;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    mix-blend-mode: overlay;
+    animation: grain-out 1300ms steps(6, end) 80ms both;
+  }
+  .develop-photo {
+    animation: settle 1500ms var(--ease-soft) both;
+  }
+  .hero-lines [data-line] {
+    transform: translateY(105%);
+    animation: line-up 900ms var(--ease-expo) forwards;
+    animation-delay: calc(220ms + var(--i) * 110ms);
+  }
+  /* The one emphasised word comes into focus with the picture. */
+  .hero-lines .develop-word {
+    display: inline-block;
+    animation: word-focus 700ms var(--ease-out) 620ms both;
+  }
+  [data-load] {
+    opacity: 0;
+    transform: translateY(14px);
+    animation: load-rise 560ms var(--ease-out) forwards;
+    animation-delay: var(--d, 600ms);
+  }
+}
+
+@keyframes develop {
+  from {
+    opacity: 1;
+    filter: blur(26px) saturate(0.35) contrast(0.85);
+  }
+  to {
+    opacity: 0;
+    filter: blur(0) saturate(1) contrast(1);
+  }
+}
+@keyframes grain-out {
+  from {
+    opacity: 0.85;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes settle {
+  from {
+    transform: scale(1.06);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes line-up {
+  to {
+    transform: none;
+  }
+}
+@keyframes word-focus {
+  from {
+    filter: blur(6px);
+    opacity: 0.35;
+  }
+  to {
+    filter: none;
+    opacity: 1;
+  }
+}
+@keyframes load-rise {
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }

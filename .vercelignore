@@ -1,0 +1,6 @@
+# Local-only files that should never be uploaded
+demo
+.data
+.taste-skill
+.env*
+*.tsbuildinfo

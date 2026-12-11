@@ -39,3 +39,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local database
+/.data/
+
+# Demo videos and voice samples (large, local only)
+/demo/
+/.taste-skill/
