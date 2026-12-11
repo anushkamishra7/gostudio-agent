@@ -4,6 +4,15 @@ A chat web app where you describe what you want and an agent built on the **fal 
 creates or edits images and videos. The agent plans visibly, asks questions when it needs to,
 runs the generations, and shows results in the thread.
 
+## Architecture
+
+![Studio architecture: browser, Next.js server, fal, Sarvam and Turso](docs/architecture.png)
+
+The diagram's source is [`docs/architecture.excalidraw`](docs/architecture.excalidraw); open it at
+[excalidraw.com](https://excalidraw.com) to edit.
+
+Live app: https://gostudio-agent.vercel.app
+
 ## Run it
 
 ```bash
